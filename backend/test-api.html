@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPay API Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .test-section h2 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .input-group {
+            margin: 10px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .response {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .response pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔐 SmartPay API Tester</h1>
+        <div class="info">
+            <strong>Backend URL:</strong> <span id="apiUrl">http://192.168.31.238:3000</span><br>
+            <strong>Status:</strong> <span id="connectionStatus">Testing...</span>
+        </div>
+
+        <!-- Server Health Check -->
+        <div class="test-section">
+            <h2>🏥 Server Health Check</h2>
+            <button onclick="testServerHealth()">Test Server</button>
+            <div class="response" id="healthResponse"></div>
+        </div>
+
+        <!-- Admin Login -->
+        <div class="test-section">
+            <h2>👨‍💼 Admin Login Test</h2>
+            <div class="input-group">
+                <label>Email:</label>
+                <input type="email" id="adminEmail" value="admin@smartpay.com">
+            </div>
+            <div class="input-group">
+                <label>Password:</label>
+                <input type="password" id="adminPassword" value="admin123">
+            </div>
+            <button onclick="testAdminLogin()">Test Admin Login</button>
+            <div class="response" id="adminResponse"></div>
+        </div>
+
+        <!-- User Registration -->
+        <div class="test-section">
+            <h2>📝 User Registration Test</h2>
+            <div class="input-group">
+                <label>Full Name:</label>
+                <input type="text" id="regName" value="John Doe">
+            </div>
+            <div class="input-group">
+                <label>Email:</label>
+                <input type="email" id="regEmail" value="john@example.com">
+            </div>
+            <div class="input-group">
+                <label>Password:</label>
+                <input type="password" id="regPassword" value="password123">
+            </div>
+            <div class="input-group">
+                <label>UPI ID (VPA):</label>
+                <input type="text" id="regVpa" value="john@paytm">
+            </div>
+            <button onclick="testUserRegistration()">Test Registration</button>
+            <div class="response" id="regResponse"></div>
+        </div>
+
+        <!-- User Login -->
+        <div class="test-section">
+            <h2>👤 User Login Test</h2>
+            <div class="input-group">
+                <label>Email:</label>
+                <input type="email" id="userEmail" value="test@test.com">
+            </div>
+            <div class="input-group">
+                <label>Password:</label>
+                <input type="password" id="userPassword" value="test123">
+            </div>
+            <button onclick="testUserLogin()">Test User Login</button>
+            <div class="response" id="userResponse"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://192.168.31.238:3000';
+
+        // Test server health on load
+        window.onload = () => {
+            testServerHealth();
+        };
+
+        async function testServerHealth() {
+            const responseDiv = document.getElementById('healthResponse');
+            const statusSpan = document.getElementById('connectionStatus');
+
+            try {
+                responseDiv.innerHTML = '<pre>⏳ Testing connection...</pre>';
+                const response = await fetch(`${API_BASE_URL}/`);
+                const text = await response.text();
+
+                responseDiv.innerHTML = `<pre style="color: green;">✅ SUCCESS\n\nStatus: ${response.status}\nResponse: ${text}</pre>`;
+                statusSpan.textContent = '✅ Connected';
+                statusSpan.style.color = 'green';
+            } catch (error) {
+                responseDiv.innerHTML = `<pre style="color: red;">❌ ERROR\n\n${error.message}</pre>`;
+                statusSpan.textContent = '❌ Disconnected';
+                statusSpan.style.color = 'red';
+            }
+        }
+
+        async function testAdminLogin() {
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+            const responseDiv = document.getElementById('adminResponse');
+
+            try {
+                responseDiv.innerHTML = '<pre>⏳ Testing admin login...</pre>';
+                const response = await fetch(`${API_BASE_URL}/api/auth/admin/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                const formatted = JSON.stringify(data, null, 2);
+
+                if (data.success) {
+                    responseDiv.innerHTML = `<pre style="color: green;">✅ ADMIN LOGIN SUCCESS\n\n${formatted}</pre>`;
+                } else {
+                    responseDiv.innerHTML = `<pre style="color: orange;">⚠️ LOGIN FAILED\n\n${formatted}</pre>`;
+                }
+            } catch (error) {
+                responseDiv.innerHTML = `<pre style="color: red;">❌ ERROR\n\n${error.message}</pre>`;
+            }
+        }
+
+        async function testUserRegistration() {
+            const fullName = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const vpa = document.getElementById('regVpa').value;
+            const responseDiv = document.getElementById('regResponse');
+
+            try {
+                responseDiv.innerHTML = '<pre>⏳ Testing user registration...</pre>';
+                const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fullName, email, password, vpa })
+                });
+
+                const data = await response.json();
+                const formatted = JSON.stringify(data, null, 2);
+
+                if (data.success) {
+                    responseDiv.innerHTML = `<pre style="color: green;">✅ REGISTRATION SUCCESS\n\n${formatted}</pre>`;
+                } else {
+                    responseDiv.innerHTML = `<pre style="color: orange;">⚠️ REGISTRATION FAILED\n\n${formatted}</pre>`;
+                }
+            } catch (error) {
+                responseDiv.innerHTML = `<pre style="color: red;">❌ ERROR\n\n${error.message}</pre>`;
+            }
+        }
+
+        async function testUserLogin() {
+            const email = document.getElementById('userEmail').value;
+            const password = document.getElementById('userPassword').value;
+            const responseDiv = document.getElementById('userResponse');
+
+            try {
+                responseDiv.innerHTML = '<pre>⏳ Testing user login...</pre>';
+                const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                const formatted = JSON.stringify(data, null, 2);
+
+                if (data.success) {
+                    responseDiv.innerHTML = `<pre style="color: green;">✅ USER LOGIN SUCCESS\n\n${formatted}</pre>`;
+                } else {
+                    responseDiv.innerHTML = `<pre style="color: orange;">⚠️ LOGIN FAILED\n\n${formatted}</pre>`;
+                }
+            } catch (error) {
+                responseDiv.innerHTML = `<pre style="color: red;">❌ ERROR\n\n${error.message}</pre>`;
+            }
+        }
+    </script>
+</body>
+
+</html>

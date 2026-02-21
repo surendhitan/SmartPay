@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Broadband Flow API Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .test-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .test-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        pre {
+            background: #2d3748;
+            color: #68d391;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .status.pending {
+            background: #feebc8;
+            color: #7c2d12;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .info {
+            background: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            color: #2c5282;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🌐 Broadband Flow API Test</h1>
+
+        <!-- Test 1: Get Broadband Operators -->
+        <div class="test-section">
+            <h2>1️⃣ Get Broadband Operators</h2>
+            <div class="info">
+                <strong>Endpoint:</strong> GET /api/bills/broadband-operators
+            </div>
+            <button onclick="testGetOperators()">🔍 Fetch Operators</button>
+            <div id="operators-result" class="result" style="display:none;">
+                <h3>Response:</h3>
+                <div id="operators-status"></div>
+                <pre id="operators-data"></pre>
+            </div>
+        </div>
+
+        <!-- Test 2: Get Broadband Plans -->
+        <div class="test-section">
+            <h2>2️⃣ Get Broadband Plans</h2>
+            <div class="info">
+                <strong>Endpoint:</strong> GET /api/bills/broadband-plans/:operator
+            </div>
+            <label for="operator-select">Select Operator:</label>
+            <select id="operator-select">
+                <option value="">-- Select Operator --</option>
+                <option value="jio-fiber">JioFiber</option>
+                <option value="airtel-xstream">Airtel Xstream Fiber</option>
+                <option value="act">ACT Fibernet</option>
+                <option value="bsnl">BSNL Bharat Fiber</option>
+                <option value="tataplay">Tata Play Fiber</option>
+            </select>
+            <button onclick="testGetPlans()">📋 Fetch Plans</button>
+            <div id="plans-result" class="result" style="display:none;">
+                <h3>Response:</h3>
+                <div id="plans-status"></div>
+                <pre id="plans-data"></pre>
+            </div>
+        </div>
+
+        <!-- Test 3: Bill Payment -->
+        <div class="test-section">
+            <h2>3️⃣ Broadband Bill Payment (Wallet)</h2>
+            <div class="info">
+                <strong>Endpoint:</strong> POST /api/bills/pay
+            </div>
+            <div class="grid">
+                <div>
+                    <label for="userId">User ID:</label>
+                    <input type="number" id="userId" value="1" placeholder="Enter User ID">
+                </div>
+                <div>
+                    <label for="amount">Amount (₹):</label>
+                    <input type="number" id="amount" value="699" placeholder="Enter Amount">
+                </div>
+            </div>
+            <div class="grid">
+                <div>
+                    <label for="billerName">Biller Name:</label>
+                    <input type="text" id="billerName" value="JioFiber" placeholder="Enter Biller Name">
+                </div>
+                <div>
+                    <label for="billNumber">Account Number:</label>
+                    <input type="text" id="billNumber" value="08012345678" placeholder="Enter Account Number">
+                </div>
+            </div>
+            <button onclick="testBillPayment()">💳 Process Payment</button>
+            <div id="payment-result" class="result" style="display:none;">
+                <h3>Response:</h3>
+                <div id="payment-status"></div>
+                <pre id="payment-data"></pre>
+            </div>
+        </div>
+
+        <!-- Test 4: Complete Flow Simulation -->
+        <div class="test-section">
+            <h2>4️⃣ Complete Flow Simulation</h2>
+            <div class="info">
+                <strong>Simulates:</strong> Login → Home → Broadband → Payment
+            </div>
+            <button onclick="testCompleteFlow()">🚀 Run Complete Flow</button>
+            <div id="flow-result" class="result" style="display:none;">
+                <h3>Flow Steps:</h3>
+                <div id="flow-status"></div>
+                <pre id="flow-data"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000';
+
+        // Test 1: Get Operators
+        async function testGetOperators() {
+            const resultDiv = document.getElementById('operators-result');
+            const statusDiv = document.getElementById('operators-status');
+            const dataDiv = document.getElementById('operators-data');
+
+            resultDiv.style.display = 'block';
+            statusDiv.innerHTML = '<span class="status pending">Loading...</span>';
+            dataDiv.textContent = 'Fetching operators...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/bills/broadband-operators`);
+                const data = await response.json();
+
+                if (data.success) {
+                    statusDiv.innerHTML = '<span class="status success">✅ Success</span>';
+                    dataDiv.textContent = JSON.stringify(data, null, 2);
+
+                    // Populate operator dropdown
+                    const select = document.getElementById('operator-select');
+                    select.innerHTML = '<option value="">-- Select Operator --</option>';
+                    data.operators.forEach(op => {
+                        const option = document.createElement('option');
+                        option.value = op.id;
+                        option.textContent = op.name;
+                        select.appendChild(option);
+                    });
+                } else {
+                    statusDiv.innerHTML = '<span class="status error">❌ Failed</span>';
+                    dataDiv.textContent = JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<span class="status error">❌ Error</span>';
+                dataDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        // Test 2: Get Plans
+        async function testGetPlans() {
+            const operator = document.getElementById('operator-select').value;
+            if (!operator) {
+                alert('Please select an operator first!');
+                return;
+            }
+
+            const resultDiv = document.getElementById('plans-result');
+            const statusDiv = document.getElementById('plans-status');
+            const dataDiv = document.getElementById('plans-data');
+
+            resultDiv.style.display = 'block';
+            statusDiv.innerHTML = '<span class="status pending">Loading...</span>';
+            dataDiv.textContent = 'Fetching plans...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/bills/broadband-plans/${operator}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    statusDiv.innerHTML = '<span class="status success">✅ Success</span>';
+                    dataDiv.textContent = JSON.stringify(data, null, 2);
+                } else {
+                    statusDiv.innerHTML = '<span class="status error">❌ Failed</span>';
+                    dataDiv.textContent = JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<span class="status error">❌ Error</span>';
+                dataDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        // Test 3: Bill Payment
+        async function testBillPayment() {
+            const userId = document.getElementById('userId').value;
+            const amount = document.getElementById('amount').value;
+            const billerName = document.getElementById('billerName').value;
+            const billNumber = document.getElementById('billNumber').value;
+
+            if (!userId || !amount || !billerName || !billNumber) {
+                alert('Please fill all payment fields!');
+                return;
+            }
+
+            const resultDiv = document.getElementById('payment-result');
+            const statusDiv = document.getElementById('payment-status');
+            const dataDiv = document.getElementById('payment-data');
+
+            resultDiv.style.display = 'block';
+            statusDiv.innerHTML = '<span class="status pending">Processing...</span>';
+            dataDiv.textContent = 'Processing payment...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/bills/pay`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userId: parseInt(userId),
+                        categoryId: 'broadband',
+                        amount: parseFloat(amount),
+                        billerName: billerName,
+                        billNumber: billNumber,
+                        method: 'WALLET'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    statusDiv.innerHTML = '<span class="status success">✅ Payment Successful</span>';
+                    dataDiv.textContent = JSON.stringify(data, null, 2);
+                } else {
+                    statusDiv.innerHTML = '<span class="status error">❌ Payment Failed</span>';
+                    dataDiv.textContent = JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '<span class="status error">❌ Error</span>';
+                dataDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        // Test 4: Complete Flow
+        async function testCompleteFlow() {
+            const resultDiv = document.getElementById('flow-result');
+            const statusDiv = document.getElementById('flow-status');
+            const dataDiv = document.getElementById('flow-data');
+
+            resultDiv.style.display = 'block';
+            statusDiv.innerHTML = '<span class="status pending">Running...</span>';
+
+            let flowLog = '';
+
+            try {
+                // Step 1: Get Operators
+                flowLog += '📍 Step 1: Fetching Broadband Operators...\n';
+                const opsResponse = await fetch(`${API_BASE_URL}/api/bills/broadband-operators`);
+                const opsData = await opsResponse.json();
+
+                if (!opsData.success) throw new Error('Failed to fetch operators');
+                flowLog += `✅ Found ${opsData.operators.length} operators\n`;
+                flowLog += `   Operators: ${opsData.operators.map(o => o.name).join(', ')}\n\n`;
+
+                // Step 2: Select first operator and get plans
+                const selectedOperator = opsData.operators[0];
+                flowLog += `📍 Step 2: Fetching Plans for ${selectedOperator.name}...\n`;
+                const plansResponse = await fetch(`${API_BASE_URL}/api/bills/broadband-plans/${selectedOperator.id}`);
+                const plansData = await plansResponse.json();
+
+                if (!plansData.success) throw new Error('Failed to fetch plans');
+                flowLog += `✅ Found ${plansData.plans.length} plans\n`;
+                flowLog += `   Plans: ${plansData.plans.map(p => `₹${p.amount}`).join(', ')}\n\n`;
+
+                // Step 3: Select first plan
+                const selectedPlan = plansData.plans[0];
+                flowLog += `📍 Step 3: Selected Plan\n`;
+                flowLog += `   Amount: ₹${selectedPlan.amount}\n`;
+                flowLog += `   Speed: ${selectedPlan.speed}\n`;
+                flowLog += `   Validity: ${selectedPlan.validity}\n\n`;
+
+                // Step 4: Process Payment
+                flowLog += `📍 Step 4: Processing Payment...\n`;
+                const paymentResponse = await fetch(`${API_BASE_URL}/api/bills/pay`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: 1,
+                        categoryId: 'broadband',
+                        amount: selectedPlan.amount,
+                        billerName: selectedOperator.name,
+                        billNumber: '08012345678',
+                        method: 'WALLET'
+                    })
+                });
+
+                const paymentData = await paymentResponse.json();
+
+                if (paymentData.success) {
+                    flowLog += `✅ Payment Successful!\n`;
+                    flowLog += `   Transaction ID: ${paymentData.transactionId || 'N/A'}\n`;
+                    flowLog += `   Amount Paid: ₹${selectedPlan.amount}\n`;
+                    flowLog += `   Provider: ${selectedOperator.name}\n\n`;
+
+                    flowLog += `🎉 COMPLETE FLOW SUCCESSFUL!\n`;
+                    flowLog += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+                    flowLog += `Summary:\n`;
+                    flowLog += `• Operator: ${selectedOperator.name}\n`;
+                    flowLog += `• Plan: ${selectedPlan.description}\n`;
+                    flowLog += `• Amount: ₹${selectedPlan.amount}\n`;
+                    flowLog += `• Account: 08012345678\n`;
+                    flowLog += `• Status: ✅ Paid\n`;
+
+                    statusDiv.innerHTML = '<span class="status success">✅ Flow Completed Successfully</span>';
+                } else {
+                    throw new Error(paymentData.message || 'Payment failed');
+                }
+
+                dataDiv.textContent = flowLog;
+
+            } catch (error) {
+                flowLog += `\n❌ Error: ${error.message}\n`;
+                statusDiv.innerHTML = '<span class="status error">❌ Flow Failed</span>';
+                dataDiv.textContent = flowLog;
+            }
+        }
+
+        // Auto-load operators on page load
+        window.addEventListener('load', () => {
+            console.log('🚀 Broadband Flow Test Page Loaded');
+            console.log('📡 API Base URL:', API_BASE_URL);
+        });
+    </script>
+</body>
+
+</html>

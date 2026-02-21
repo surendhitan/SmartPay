@@ -1,0 +1,129 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                    🔧 SMARTPAY NETWORK FIX - QUICK GUIDE                     ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ ❌ PROBLEM                                                                    │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  Network Error: Cannot connect to backend at http://10.108.194.92:8001/api
+  
+  Root Cause:
+  • Backend is running but not accessible from network IP
+  • Windows Firewall is blocking port 8001
+  • App was using wrong IP address
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ ✅ SOLUTION (3 STEPS)                                                         │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  STEP 1: Fix Windows Firewall
+  ────────────────────────────────────────────────────────────────────────────
+  
+  Open PowerShell as Administrator and run:
+  
+    cd C:\Projects\SmartPay\backend
+    .\fix-firewall.ps1
+  
+  OR manually run this command:
+  
+    New-NetFirewallRule -DisplayName "SmartPay Backend Port 8001" `
+      -Direction Inbound -Protocol TCP -LocalPort 8001 `
+      -Action Allow -Profile Any -Enabled True
+
+
+  STEP 2: Verify Backend is Running
+  ────────────────────────────────────────────────────────────────────────────
+  
+  Check if backend is running:
+  
+    cd C:\Projects\SmartPay\backend
+    npm run dev
+  
+  You should see:
+    ✅ SmartPay Backend is ready!
+    Network: http://192.168.31.238:8001
+
+
+  STEP 3: Test Mobile App
+  ────────────────────────────────────────────────────────────────────────────
+  
+  The mobile app config has been updated to use: 192.168.31.238
+  
+  • Expo should auto-reload the app
+  • If not, restart: npx expo start
+  • Try logging in again
+  • Use "Test Network Connection" button if login fails
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🧪 QUICK TEST                                                                 │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  Test backend connectivity from PowerShell:
+  
+    curl http://192.168.31.238:8001/health
+  
+  Expected response:
+    {"status":"ok","timestamp":"...","uptime":...}
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 📋 CURRENT CONFIGURATION                                                      │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  Backend:
+    • Port: 8001
+    • Localhost: http://localhost:8001 ✅ Working
+    • WiFi IP: http://192.168.31.238:8001 ✅ Working (after firewall fix)
+  
+  Mobile App:
+    • Primary IP: 192.168.31.238 (WiFi - Most stable)
+    • Fallback IPs: 10.108.194.92, 10.108.194.66
+    • API URL: http://192.168.31.238:8001/api
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🔍 TROUBLESHOOTING                                                            │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  ❓ Still getting network error?
+  
+  1. Check both devices are on same WiFi network
+  2. Verify firewall rule was added:
+     Get-NetFirewallRule -DisplayName "SmartPay Backend Port 8001"
+  
+  3. Check your current IP address:
+     ipconfig
+     Look for "IPv4 Address" under your WiFi adapter
+  
+  4. Update config.ts if IP changed:
+     Edit: SmartPay/src/config.ts
+     Update: DEV_IPS array with new IP
+  
+  5. Restart both backend and mobile app
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 📚 DOCUMENTATION                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  • Detailed Guide: backend/FIREWALL-FIX.md
+  • Summary: NETWORK-FIX-SUMMARY.md
+  • Firewall Script: backend/fix-firewall.ps1
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🎯 TEST CREDENTIALS                                                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  User Login:
+    Email: user@smartpay.com
+    Password: user123
+  
+  Admin Login:
+    Email: admin@smartpay.com
+    Password: admin123
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║  ⚡ QUICK ACTION: Run the firewall script and restart your mobile app!       ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝

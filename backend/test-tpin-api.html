@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TPIN API Test - SmartPay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .response.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .response.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .info {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .info p {
+            margin: 5px 0;
+            color: #0c5460;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .badge.get {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .badge.post {
+            background: #2196F3;
+            color: white;
+        }
+
+        .badge.put {
+            background: #FF9800;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔐 TPIN API Testing</h1>
+
+        <div class="info">
+            <p><strong>📌 Test User ID:</strong> 1 (or any valid user ID from your database)</p>
+            <p><strong>🔗 Backend URL:</strong> http://localhost:3000</p>
+            <p><strong>💡 Tip:</strong> Test in order: Check → Set → Verify → Change</p>
+        </div>
+
+        <!-- Check TPIN -->
+        <div class="card">
+            <h2>
+                1. Check TPIN Status
+                <span class="badge get">GET</span>
+            </h2>
+            <div class="form-group">
+                <label for="checkUserId">User ID:</label>
+                <input type="number" id="checkUserId" value="1" placeholder="Enter user ID">
+            </div>
+            <button onclick="checkTPIN()">Check TPIN Status</button>
+            <div id="checkResponse"></div>
+        </div>
+
+        <!-- Set TPIN -->
+        <div class="card">
+            <h2>
+                2. Set/Update TPIN
+                <span class="badge post">POST</span>
+            </h2>
+            <div class="form-group">
+                <label for="setUserId">User ID:</label>
+                <input type="number" id="setUserId" value="1" placeholder="Enter user ID">
+            </div>
+            <div class="form-group">
+                <label for="setTpin">TPIN (4 digits):</label>
+                <input type="text" id="setTpin" maxlength="4" placeholder="1234">
+            </div>
+            <button onclick="setTPIN()">Set TPIN</button>
+            <div id="setResponse"></div>
+        </div>
+
+        <!-- Verify TPIN -->
+        <div class="card">
+            <h2>
+                3. Verify TPIN
+                <span class="badge post">POST</span>
+            </h2>
+            <div class="form-group">
+                <label for="verifyUserId">User ID:</label>
+                <input type="number" id="verifyUserId" value="1" placeholder="Enter user ID">
+            </div>
+            <div class="form-group">
+                <label for="verifyTpin">TPIN (4 digits):</label>
+                <input type="text" id="verifyTpin" maxlength="4" placeholder="1234">
+            </div>
+            <button onclick="verifyTPIN()">Verify TPIN</button>
+            <div id="verifyResponse"></div>
+        </div>
+
+        <!-- Change TPIN -->
+        <div class="card">
+            <h2>
+                4. Change TPIN
+                <span class="badge put">PUT</span>
+            </h2>
+            <div class="form-group">
+                <label for="changeUserId">User ID:</label>
+                <input type="number" id="changeUserId" value="1" placeholder="Enter user ID">
+            </div>
+            <div class="form-group">
+                <label for="oldTpin">Old TPIN (4 digits):</label>
+                <input type="text" id="oldTpin" maxlength="4" placeholder="1234">
+            </div>
+            <div class="form-group">
+                <label for="newTpin">New TPIN (4 digits):</label>
+                <input type="text" id="newTpin" maxlength="4" placeholder="5678">
+            </div>
+            <button onclick="changeTPIN()">Change TPIN</button>
+            <div id="changeResponse"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api/user/tpin';
+
+        function showResponse(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.className = `response ${isError ? 'error' : 'success'}`;
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function checkTPIN() {
+            const userId = document.getElementById('checkUserId').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/check/${userId}`);
+                const data = await response.json();
+                showResponse('checkResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('checkResponse', { error: error.message }, true);
+            }
+        }
+
+        async function setTPIN() {
+            const userId = document.getElementById('setUserId').value;
+            const tpin = document.getElementById('setTpin').value;
+
+            if (!/^\d{4}$/.test(tpin)) {
+                showResponse('setResponse', { error: 'TPIN must be 4 digits' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/set`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, tpin })
+                });
+                const data = await response.json();
+                showResponse('setResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('setResponse', { error: error.message }, true);
+            }
+        }
+
+        async function verifyTPIN() {
+            const userId = document.getElementById('verifyUserId').value;
+            const tpin = document.getElementById('verifyTpin').value;
+
+            if (!/^\d{4}$/.test(tpin)) {
+                showResponse('verifyResponse', { error: 'TPIN must be 4 digits' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, tpin })
+                });
+                const data = await response.json();
+                showResponse('verifyResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('verifyResponse', { error: error.message }, true);
+            }
+        }
+
+        async function changeTPIN() {
+            const userId = document.getElementById('changeUserId').value;
+            const oldTpin = document.getElementById('oldTpin').value;
+            const newTpin = document.getElementById('newTpin').value;
+
+            if (!/^\d{4}$/.test(oldTpin) || !/^\d{4}$/.test(newTpin)) {
+                showResponse('changeResponse', { error: 'Both TPINs must be 4 digits' }, true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/change`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, oldTpin, newTpin })
+                });
+                const data = await response.json();
+                showResponse('changeResponse', data, !response.ok);
+            } catch (error) {
+                showResponse('changeResponse', { error: error.message }, true);
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin API Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .test-section h2 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .response {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .response pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔐 Admin Dashboard API Test</h1>
+        <div id="connectionStatus" class="status">Testing connection...</div>
+
+        <!-- Admin Stats Test -->
+        <div class="test-section">
+            <h2>📊 Admin Dashboard Stats</h2>
+            <button onclick="testAdminStats()">Test GET /api/admin/stats</button>
+            <div class="response" id="statsResponse"></div>
+        </div>
+
+        <!-- All Users Test -->
+        <div class="test-section">
+            <h2>👥 All Users</h2>
+            <button onclick="testAllUsers()">Test GET /api/admin/users</button>
+            <div class="response" id="usersResponse"></div>
+        </div>
+
+        <!-- All Transactions Test -->
+        <div class="test-section">
+            <h2>💳 All Transactions</h2>
+            <button onclick="testAllTransactions()">Test GET /api/admin/transactions</button>
+            <div class="response" id="transactionsResponse"></div>
+        </div>
+
+        <!-- Search Users Test -->
+        <div class="test-section">
+            <h2>🔍 Search Users</h2>
+            <input type="text" id="searchQuery" placeholder="Search query..."
+                style="padding: 10px; width: 300px; margin-right: 10px; border: 2px solid #dee2e6; border-radius: 8px;">
+            <button onclick="testSearchUsers()">Search</button>
+            <div class="response" id="searchResponse"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://192.168.31.238:3000';
+
+        // Test connection on load
+        window.onload = async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/`);
+                const text = await response.text();
+                document.getElementById('connectionStatus').className = 'status success';
+                document.getElementById('connectionStatus').textContent = `✅ Connected to ${API_BASE_URL}`;
+            } catch (error) {
+                document.getElementById('connectionStatus').className = 'status error';
+                document.getElementById('connectionStatus').textContent = `❌ Cannot connect to ${API_BASE_URL}`;
+            }
+        };
+
+        async function testAdminStats() {
+            const responseDiv = document.getElementById('statsResponse');
+            try {
+                responseDiv.innerHTML = '<pre>⏳ Fetching admin stats...</pre>';
+
+                const response = await fetch(`${API_BASE_URL}/api/admin/stats`);
+                const data = await response.json();
+
+                const formatted = JSON.stringify(data, null, 2);
+
+                if (data.success) {
+                    responseDiv.innerHTML = `<pre style="color: green;">✅ SUCCESS\n\n${formatted}</pre>`;
+                } else {
+                    responseDiv.innerHTML = `<pre style="color: orange;">⚠️ FAILED\n\n${formatted}</pre>`;
+                }
+            } catch (error) {
+                responseDiv.innerHTML = `<pre style="color: red;">❌ ERROR\n\n${error.message}</pre>`;
+            }
+        }
+
+        async function testAllUsers() {
+            const responseDiv = document.getElementById('usersResponse');
+            try {
+                responseDiv.innerHTML = '<pre>⏳ Fetching all users...</pre>';
+
+                const response = await fetch(`${API_BASE_URL}/api/admin/users`);
+                const data = await response.json();
+
+                const formatted = JSON.stringify(data, null, 2);
+
+                if (data.success) {
+                    responseDiv.innerHTML = `<pre style="color: green;">✅ SUCCESS (${data.users.length} users)\n\n${formatted}</pre>`;
+                } else {
+                    responseDiv.innerHTML = `<pre style="color: orange;">⚠️ FAILED\n\n${formatted}</pre>`;
+                }
+            } catch (error) {
+                responseDiv.innerHTML = `<pre style="color: red;">❌ ERROR\n\n${error.message}</pre>`;
+            }
+        }
+
+        async function testAllTransactions() {
+            const responseDiv = document.getElementById('transactionsResponse');
+            try {
+                responseDiv.innerHTML = '<pre>⏳ Fetching all transactions...</pre>';
+
+                const response = await fetch(`${API_BASE_URL}/api/admin/transactions`);
+                const data = await response.json();
+
+                const formatted = JSON.stringify(data, null, 2);
+
+                if (data.success) {
+                    responseDiv.innerHTML = `<pre style="color: green;">✅ SUCCESS (${data.transactions.length} transactions)\n\n${formatted}</pre>`;
+                } else {
+                    responseDiv.innerHTML = `<pre style="color: orange;">⚠️ FAILED\n\n${formatted}</pre>`;
+                }
+            } catch (error) {
+                responseDiv.innerHTML = `<pre style="color: red;">❌ ERROR\n\n${error.message}</pre>`;
+            }
+        }
+
+        async function testSearchUsers() {
+            const query = document.getElementById('searchQuery').value;
+            const responseDiv = document.getElementById('searchResponse');
+
+            if (!query) {
+                responseDiv.innerHTML = '<pre style="color: orange;">⚠️ Please enter a search query</pre>';
+                return;
+            }
+
+            try {
+                responseDiv.innerHTML = '<pre>⏳ Searching users...</pre>';
+
+                const response = await fetch(`${API_BASE_URL}/api/admin/users/search?query=${encodeURIComponent(query)}`);
+                const data = await response.json();
+
+                const formatted = JSON.stringify(data, null, 2);
+
+                if (data.success) {
+                    responseDiv.innerHTML = `<pre style="color: green;">✅ SUCCESS (${data.users.length} results)\n\n${formatted}</pre>`;
+                } else {
+                    responseDiv.innerHTML = `<pre style="color: orange;">⚠️ FAILED\n\n${formatted}</pre>`;
+                }
+            } catch (error) {
+                responseDiv.innerHTML = `<pre style="color: red;">❌ ERROR\n\n${error.message}</pre>`;
+            }
+        }
+    </script>
+</body>
+
+</html>

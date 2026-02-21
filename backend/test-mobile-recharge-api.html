@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Recharge API Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .test-section h2 {
+            margin-top: 0;
+            color: #333;
+            font-size: 18px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .success {
+            border-left: 4px solid #28a745;
+        }
+
+        .error {
+            border-left: 4px solid #dc3545;
+            background: #fff5f5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🚀 Mobile Recharge API Test</h1>
+        <p class="subtitle">Test all mobile recharge endpoints to ensure they're working correctly</p>
+
+        <!-- Test 1: Get Operators -->
+        <div class="test-section">
+            <h2>1. Get Mobile Operators <span class="status pending" id="status1">Not Tested</span></h2>
+            <p>Endpoint: <code>GET /api/bills/mobile-operators</code></p>
+            <button onclick="testGetOperators()">Test Endpoint</button>
+            <div class="result" id="result1" style="display:none;"></div>
+        </div>
+
+        <!-- Test 2: Get Recharge Plans -->
+        <div class="test-section">
+            <h2>2. Get Recharge Plans <span class="status pending" id="status2">Not Tested</span></h2>
+            <p>Endpoint: <code>GET /api/bills/recharge-plans?operatorId={id}</code></p>
+            <div class="input-group">
+                <label>Select Operator:</label>
+                <select id="operatorSelect">
+                    <option value="airtel">Airtel</option>
+                    <option value="jio">Jio</option>
+                    <option value="vi">Vi (Vodafone Idea)</option>
+                    <option value="bsnl">BSNL</option>
+                    <option value="mtnl">MTNL</option>
+                </select>
+            </div>
+            <button onclick="testGetPlans()">Test Endpoint</button>
+            <div class="result" id="result2" style="display:none;"></div>
+        </div>
+
+        <!-- Test 3: Process Mobile Recharge -->
+        <div class="test-section">
+            <h2>3. Process Mobile Recharge <span class="status pending" id="status3">Not Tested</span></h2>
+            <p>Endpoint: <code>POST /api/bills/mobile-recharge</code></p>
+            <div class="grid">
+                <div class="input-group">
+                    <label>User ID:</label>
+                    <input type="number" id="userId" value="1" />
+                </div>
+                <div class="input-group">
+                    <label>Mobile Number:</label>
+                    <input type="text" id="mobileNumber" value="9876543210" maxlength="10" />
+                </div>
+                <div class="input-group">
+                    <label>Operator:</label>
+                    <select id="operatorId">
+                        <option value="airtel">Airtel</option>
+                        <option value="jio">Jio</option>
+                        <option value="vi">Vi</option>
+                        <option value="bsnl">BSNL</option>
+                        <option value="mtnl">MTNL</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Plan Amount:</label>
+                    <input type="number" id="amount" value="239" />
+                </div>
+            </div>
+            <button onclick="testMobileRecharge()">Test Endpoint</button>
+            <div class="result" id="result3" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+
+        async function testGetOperators() {
+            const resultDiv = document.getElementById('result1');
+            const statusSpan = document.getElementById('status1');
+
+            try {
+                statusSpan.className = 'status pending';
+                statusSpan.textContent = 'Testing...';
+
+                const response = await fetch(`${API_URL}/api/bills/mobile-operators`);
+                const data = await response.json();
+
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+
+                statusSpan.className = 'status success';
+                statusSpan.textContent = '✓ Success';
+            } catch (error) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<pre>Error: ${error.message}</pre>`;
+
+                statusSpan.className = 'status error';
+                statusSpan.textContent = '✗ Failed';
+            }
+        }
+
+        async function testGetPlans() {
+            const resultDiv = document.getElementById('result2');
+            const statusSpan = document.getElementById('status2');
+            const operatorId = document.getElementById('operatorSelect').value;
+
+            try {
+                statusSpan.className = 'status pending';
+                statusSpan.textContent = 'Testing...';
+
+                const response = await fetch(`${API_URL}/api/bills/recharge-plans?operatorId=${operatorId}`);
+                const data = await response.json();
+
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+
+                statusSpan.className = 'status success';
+                statusSpan.textContent = `✓ Success (${data.plans?.length || 0} plans)`;
+            } catch (error) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<pre>Error: ${error.message}</pre>`;
+
+                statusSpan.className = 'status error';
+                statusSpan.textContent = '✗ Failed';
+            }
+        }
+
+        async function testMobileRecharge() {
+            const resultDiv = document.getElementById('result3');
+            const statusSpan = document.getElementById('status3');
+
+            const payload = {
+                userId: parseInt(document.getElementById('userId').value),
+                mobileNumber: document.getElementById('mobileNumber').value,
+                operatorId: document.getElementById('operatorId').value,
+                operatorName: document.getElementById('operatorId').options[document.getElementById('operatorId').selectedIndex].text,
+                planId: 'p1',
+                amount: parseInt(document.getElementById('amount').value)
+            };
+
+            try {
+                statusSpan.className = 'status pending';
+                statusSpan.textContent = 'Testing...';
+
+                const response = await fetch(`${API_URL}/api/bills/mobile-recharge`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                resultDiv.style.display = 'block';
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    statusSpan.className = 'status success';
+                    statusSpan.textContent = '✓ Success';
+                } else {
+                    resultDiv.className = 'result error';
+                    statusSpan.className = 'status error';
+                    statusSpan.textContent = '✗ Failed';
+                }
+                resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+
+            } catch (error) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `<pre>Error: ${error.message}</pre>`;
+
+                statusSpan.className = 'status error';
+                statusSpan.textContent = '✗ Failed';
+            }
+        }
+    </script>
+</body>
+
+</html>

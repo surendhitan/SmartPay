@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "SmartPay",
+    "slug": "smartpay",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "smartpay",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "NSCameraUsageDescription": "SmartPay needs access to your camera to scan QR codes for payments.",
+      "NSPhotoLibraryUsageDescription": "SmartPay needs access to your photo library to upload QR codes.",
+      "NSContactsUsageDescription": "SmartPay needs access to your contacts to make payments easier."
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "usesCleartextTraffic": true,
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "READ_CONTACTS"
+      ],
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-barcode-scanner",
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Allow SmartPay to access your contacts."
+        }
+      ],
+      "expo-web-browser"
+    ]
+  }
+}
